@@ -8,6 +8,7 @@ export function PageFooter() {
     { label: "Instagram", href: SITE.socials.instagram, Icon: InstagramIcon },
     { label: "X", href: SITE.socials.x, Icon: XIcon },
     { label: "WhatsApp", href: SITE.whatsappLink, Icon: WhatsAppIcon },
+    { label: "Tiktok", href: SITE.socials.tiktok, Icon: TiktokIcon },
   ];
 
   return (
