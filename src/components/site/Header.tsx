@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ThemeToggle } from "./";
+import { ThemeToggle } from ".";
 import { SpcMobLogo, SpcDeskLogo } from "@/components/site";
 
 interface PageHeaderProps {

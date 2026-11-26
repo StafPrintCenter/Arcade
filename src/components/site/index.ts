@@ -1,5 +1,5 @@
-export { PageHeader } from "./PageHeader";
-export { PageFooter } from "./PageFooter";
+export { PageHeader } from "./Header";
+export { PageFooter } from "./Footer";
 export { ThemeToggle } from "./ThemeToggle";
 export { SpcMobLogo, SpcDeskLogo } from "./SpcLogo";
 export { ArcadeShell } from "./ArcadeShell";
