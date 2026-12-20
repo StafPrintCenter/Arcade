@@ -16,8 +16,10 @@ import {
   LoaderCircle,
   Target,
   Trophy,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useArcadeProfile } from "@/hooks/useArcadeProfile";
 import { BADGES, GAMES } from "@/lib/arcade/data";
 import type { GameId, GameResult } from "@/lib/arcade/types";
@@ -82,6 +84,7 @@ function PlayPage() {
   const [result, setResult] = useState<GameResult | null>(null);
   const [freshBadges, setFreshBadges] = useState<string[]>([]);
   const [runKey, setRunKey] = useState(0);
+  const [guideOpen, setGuideOpen] = useState(true);
   const { adFree, ready: adReady } = useAdFree();
   const [adPassed, setAdPassed] = useState(false);
   const [vipOpen, setVipOpen] = useState(false);
@@ -267,48 +270,67 @@ function PlayPage() {
 
   return (
     <ArcadeShell headerContent={customHeaderContent}>
-      <section className="card-arcade p-5 sm:p-6" aria-labelledby="game-guide-title">
-        <div className="flex items-start gap-3">
-          <BookOpen className="mt-1 size-5 shrink-0 text-primary" />
-          <div>
-            <h1 id="game-guide-title" className="font-display text-2xl">
-              Comment jouer à {game.name}
-            </h1>
+      <Collapsible open={guideOpen} onOpenChange={setGuideOpen} asChild>
+        <section className="card-arcade p-5 sm:p-6" aria-labelledby="game-guide-title">
+          <div className="flex items-start gap-3">
+            <BookOpen className="mt-1 size-5 shrink-0 text-primary" />
+            <div className="min-w-0 flex-1">
+              <h1 id="game-guide-title" className="font-display text-2xl">
+                Comment jouer à {game.name}
+              </h1>
+            </div>
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="ghost"
+                className="min-h-11 shrink-0 px-3"
+                aria-label={guideOpen ? "Réduire les instructions" : "Afficher les instructions"}
+              >
+                <span className="sr-only sm:not-sr-only">
+                  {guideOpen ? "Réduire" : "Afficher"}
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`size-5 ${guideOpen ? "rotate-180" : ""}`}
+                />
+              </Button>
+            </CollapsibleTrigger>
+          </div>
+          <CollapsibleContent>
             <p className="mt-2 max-w-4xl text-sm leading-6 text-muted-foreground">
               {game.description}
             </p>
-          </div>
-        </div>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">
-          <div className="rounded-xl border border-border/60 bg-secondary/30 p-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <ListChecks className="size-4 text-primary" /> Règles du jeu
-            </h2>
-            <ul className="mt-3 space-y-2 text-sm leading-5 text-muted-foreground">
-              {game.rules.map((rule) => (
-                <li key={rule} className="flex gap-2">
-                  <span className="text-primary" aria-hidden="true">
-                    •
-                  </span>
-                  <span>{rule}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-xl border border-border/60 bg-secondary/30 p-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Target className="size-4 text-primary" /> Objectif
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">{game.objective}</p>
-          </div>
-          <div className="rounded-xl border border-border/60 bg-secondary/30 p-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <GraduationCap className="size-4 text-primary" /> Ce que vous apprenez
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">{game.learning}</p>
-          </div>
-        </div>
-      </section>
+            <div className="mt-5 grid gap-4 md:grid-cols-3">
+              <div className="rounded-xl border border-border/60 bg-secondary/30 p-4">
+                <h2 className="flex items-center gap-2 text-sm font-semibold">
+                  <ListChecks className="size-4 text-primary" /> Règles du jeu
+                </h2>
+                <ul className="mt-3 space-y-2 text-sm leading-5 text-muted-foreground">
+                  {game.rules.map((rule) => (
+                    <li key={rule} className="flex gap-2">
+                      <span className="text-primary" aria-hidden="true">
+                        •
+                      </span>
+                      <span>{rule}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-xl border border-border/60 bg-secondary/30 p-4">
+                <h2 className="flex items-center gap-2 text-sm font-semibold">
+                  <Target className="size-4 text-primary" /> Objectif
+                </h2>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{game.objective}</p>
+              </div>
+              <div className="rounded-xl border border-border/60 bg-secondary/30 p-4">
+                <h2 className="flex items-center gap-2 text-sm font-semibold">
+                  <GraduationCap className="size-4 text-primary" /> Ce que vous apprenez
+                </h2>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{game.learning}</p>
+              </div>
+            </div>
+          </CollapsibleContent>
+        </section>
+      </Collapsible>
 
       <div className="mt-6">
         {hydrated && adReady && !showStartAd ? (
