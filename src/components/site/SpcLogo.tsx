@@ -1,4 +1,4 @@
-import logos from "@/assets/logos.json";
+import logos from "@/assets/logos";
 import { useDarkMode } from "@/hooks/use-dark-mode";
 import { cn } from "@/lib/utils";
 import { SITE } from "@/data/site";
