@@ -1,20 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
 
 export const ADSENSE_CLIENT = "ca-pub-9682293308540812";
-/** Ad unit slot IDs from AdSense ("Annonces > Par bloc d'annonces"). Empty = branded placeholder. */
+
+/** Identifiants des blocs d'annonces Google AdSense configurés via variables d'environnement */
 export const ADSENSE_SLOTS = {
   interstitial: (import.meta.env['VITE_ADSENSE_SLOT_INTERSTITIAL'] as string | undefined) ?? "",
   result: (import.meta.env['VITE_ADSENSE_SLOT_RESULT'] as string | undefined) ?? "",
 };
+
 export const FEDAPAY_URL = "https://me.fedapay.com/spc-stop-aracde-pub";
 export const PASS_DURATION_MS = 7 * 24 * 3600 * 1000;
 
+// Lectures directes des variables d'environnement sans valeur de secours par défaut
 const RETURN_TOKEN = (import.meta.env['VITE_FEDAPAY_RETURN_TOKEN'] as string | undefined) ?? "";
 const SALT = (import.meta.env['VITE_VIP_SALT'] as string | undefined) ?? "";
+
 const KEY = "spc_arcade_ad_free_until";
 const EVT = "spc-ad-free-change";
 
-/** ISO week number (Monday start). */
+/** Numéro de semaine ISO (début le lundi). */
 export function isoWeek(date = new Date()) {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
   const day = d.getUTCDay() || 7;
@@ -33,24 +37,23 @@ function hash(input: string) {
   return (h >>> 0).toString(36).toUpperCase().padStart(4, "0").slice(-4);
 }
 
-/** Weekly code, e.g. SPC-W41-7KQ2. Changes automatically every Monday. */
+/** Code hebdomadaire, ex. SPC-W41-7KQ2. Change automatiquement chaque lundi. */
 export function weeklyCode(date = new Date()) {
   const { year, week } = isoWeek(date);
   return `SPC-W${String(week).padStart(2, "0")}-${hash(`${SALT}|${year}|${week}`)}`;
 }
 
-/** Accepts this week's code and last week's (grace for Monday purchases). */
+/** Accepte le code de cette semaine et celui de la semaine précédente (marge d'achat). */
 export function isValidCode(input: string) {
   const c = input.trim().toUpperCase().replace(/\s+/g, "");
   const lastWeek = new Date(Date.now() - 7 * 86400000);
   return c === weeklyCode() || c === weeklyCode(lastWeek);
 }
 
+/** Vérifie que le jeton de retour FedaPay est valide et correspond à l'environnement. */
 export function isValidReturnToken(token: string | null) {
-  // Exige que RETURN_TOKEN soit bien défini dans l'environnement ET corresponde au jeton fourni
   return Boolean(token && RETURN_TOKEN && token === RETURN_TOKEN);
 }
-
 
 export function activatePass() {
   const until = Date.now() + PASS_DURATION_MS;

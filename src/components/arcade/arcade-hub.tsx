@@ -6,10 +6,10 @@ import { ProfileSetup, TermsBanner } from "@/components/arcade/onboarding";
 import { UserProfileCard, GameCatalog, BadgesGrid, LocalLeaderboard } from "@/components/ArcadeHub";
 import { useArcadeProfile } from "@/hooks/useArcadeProfile";
 import { GENDERS } from "@/lib/arcade/data";
-import { VipPassButton } from "@/components/arcade/ads";
 
 export function ArcadeHub() {
-  const { profile, hydrated, updateProfile, resetProfile, level, title, progress, next } = useArcadeProfile();
+  const { profile, hydrated, updateProfile, resetProfile, level, title, progress, next } =
+    useArcadeProfile();
   const [editing, setEditing] = useState(false);
 
   const showTerms = hydrated && !profile.termsAcceptedAt;
@@ -19,7 +19,9 @@ export function ArcadeHub() {
   return (
     <ArcadeShell>
       {showTerms ? (
-        <TermsBanner onAccept={() => updateProfile({ termsAcceptedAt: new Date().toISOString() })} />
+        <TermsBanner
+          onAccept={() => updateProfile({ termsAcceptedAt: new Date().toISOString() })}
+        />
       ) : null}
 
       {showSetup ? (
@@ -66,7 +68,6 @@ export function ArcadeHub() {
             <Button variant="ghost" size="sm" onClick={resetProfile}>
               <RotateCcw className="mr-1 size-4" /> Réinitialiser
             </Button>
-            <VipPassButton />
           </div>
         </div>
 

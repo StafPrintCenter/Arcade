@@ -25,7 +25,9 @@ export function LocalLeaderboard({ history, currentLevel }: LocalLeaderboardProp
           .map((h, i) => (
             <div key={`${h.timestamp}-${i}`} className="flex items-center justify-between gap-3 p-3">
               <div>
-                <p className="text-sm">{GAMES.find((g) => g.id === h.gameId)?.name ?? h.gameId}</p>
+                <p className="text-sm">
+                  {GAMES.find((g) => g.id === h.gameId)?.name ?? h.gameId}
+                </p>
                 <p className="text-xs text-muted-foreground">
                   {h.label ?? ""} • {new Date(h.timestamp).toLocaleDateString("fr-FR")}
                 </p>
@@ -38,7 +40,10 @@ export function LocalLeaderboard({ history, currentLevel }: LocalLeaderboardProp
         <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Grades STAF</p>
         <div className="mt-2 space-y-1 text-sm">
           {LEVELS.map((l) => (
-            <p key={l.level} className={l.level === currentLevel ? "text-primary font-semibold" : "text-muted-foreground"}>
+            <p
+              key={l.level}
+              className={l.level === currentLevel ? "text-primary" : "text-muted-foreground"}
+            >
               Niveau {l.level} - {l.title} <span className="text-xs">({l.xp} XP)</span>
             </p>
           ))}

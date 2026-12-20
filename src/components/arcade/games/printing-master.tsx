@@ -35,7 +35,12 @@ const ORDERS: Order[] = [
     client: "Hôtel Songhaï",
     job: "Bâche événementielle 3×2 m",
     support: "Papier couché 350 g",
-    specs: ["Résolution : 150 DPI (grand format, OK)", "Profil : CMJN", "Fond perdu : 10 mm", "Textes : polices non incorporées"],
+    specs: [
+      "Résolution : 150 DPI (grand format, OK)",
+      "Profil : CMJN",
+      "Fond perdu : 10 mm",
+      "Textes : polices non incorporées",
+    ],
     issues: ["vector", "support"],
   },
   {
@@ -49,7 +54,12 @@ const ORDERS: Order[] = [
     client: `${SITE.name}`,
     job: "Cartes de visite pelliculées",
     support: "Papier couché 350 g",
-    specs: ["Résolution : 300 DPI", "Profil : CMJN (Fogra39)", "Fond perdu : 3 mm", "Textes : vectorisés"],
+    specs: [
+      "Résolution : 300 DPI",
+      "Profil : CMJN (Fogra39)",
+      "Fond perdu : 3 mm",
+      "Textes : vectorisés",
+    ],
     issues: [],
   },
   {
@@ -63,13 +73,20 @@ const ORDERS: Order[] = [
     client: "Université de Porto-Novo",
     job: "Affiches A2 colloque - 300 ex.",
     support: "Papier couché 170 g",
-    specs: ["Résolution : 220 DPI", "Profil : RVB", "Fond perdu : 3 mm", "Textes : calques vivants"],
+    specs: [
+      "Résolution : 220 DPI",
+      "Profil : RVB",
+      "Fond perdu : 3 mm",
+      "Textes : calques vivants",
+    ],
     issues: ["dpi", "cmyk", "vector"],
   },
 ];
 
-export function PrintingMaster({ profile, setScore, setStatus, onFinish }: GameProps) {
-  const [orders] = useState(() => sample(ORDERS, 4).map((o) => ({ ...o, issues: shuffle(o.issues) })));
+export function PrintingMaster({ profile, setScore, setStatus, onBreak, onFinish }: GameProps) {
+  const [orders] = useState(() =>
+    sample(ORDERS, 4).map((o) => ({ ...o, issues: shuffle(o.issues) })),
+  );
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
   const [score, setLocalScore] = useState(0);
@@ -78,7 +95,7 @@ export function PrintingMaster({ profile, setScore, setStatus, onFinish }: GameP
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
 
   const order = orders[index]!;
-  const remaining = useMemo(() => orders.length - index, [index]);
+  const remaining = useMemo(() => orders.length - index, [index, orders.length]);
 
   const toggle = (id: string) =>
     setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
@@ -106,7 +123,7 @@ export function PrintingMaster({ profile, setScore, setStatus, onFinish }: GameP
     setStatus(`Fichier ${index + 1}/${orders.length}`);
   }
 
-  function next() {
+  async function next() {
     const perfectFinal = perfect;
     if (index + 1 >= orders.length) {
       const xp = Math.round(score / 3) + perfectFinal * 20;
@@ -129,6 +146,7 @@ export function PrintingMaster({ profile, setScore, setStatus, onFinish }: GameP
       });
       return;
     }
+    await onBreak(`printing-master-file-${index + 1}`);
     setIndex((i) => i + 1);
     setSelected([]);
     setFeedback(null);
@@ -183,10 +201,16 @@ export function PrintingMaster({ profile, setScore, setStatus, onFinish }: GameP
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            className={`mt-4 flex items-start gap-2 rounded-xl border p-3 text-sm ${feedback.ok ? "border-success/50 bg-success/10 text-success" : "border-destructive/50 bg-destructive/10 text-destructive"
+            className={`mt-4 flex items-start gap-2 rounded-xl border p-3 text-sm ${feedback.ok
+              ? "border-success/50 bg-success/10 text-success"
+              : "border-destructive/50 bg-destructive/10 text-destructive"
               }`}
           >
-            {feedback.ok ? <CheckCircle2 className="mt-0.5 size-4" /> : <AlertTriangle className="mt-0.5 size-4" />}
+            {feedback.ok ? (
+              <CheckCircle2 className="mt-0.5 size-4" />
+            ) : (
+              <AlertTriangle className="mt-0.5 size-4" />
+            )}
             <span>{feedback.text}</span>
           </motion.div>
         ) : null}

@@ -67,7 +67,7 @@ const BRIEFS: Brief[] = [
 ];
 
 
-export function LogoSteps({ setScore, setStatus, onFinish }: GameProps) {
+export function LogoSteps({ setScore, setStatus, onBreak, onFinish }: GameProps) {
   const [briefs] = useState(() => sample(BRIEFS, 2));
   const [round, setRound] = useState(0);
   const [pool, setPool] = useState<string[]>([]);
@@ -80,9 +80,12 @@ export function LogoSteps({ setScore, setStatus, onFinish }: GameProps) {
     setOrder([]);
   }, [brief]);
 
-  useEffect(() => setStatus(`Logo ${round + 1}/${briefs.length} - ${brief.name}`), [brief.name, round, setStatus]);
+  useEffect(
+    () => setStatus(`Logo ${round + 1}/${briefs.length} — ${brief.name}`),
+    [brief.name, briefs.length, round, setStatus],
+  );
 
-  function validate() {
+  async function validate() {
     let gained = 0;
     order.forEach((s, i) => {
       if (brief.traps.includes(s)) gained -= 10;
@@ -93,6 +96,7 @@ export function LogoSteps({ setScore, setStatus, onFinish }: GameProps) {
     setPoints(total);
     setScore(total);
     if (round + 1 < briefs.length) {
+      await onBreak(`logo-rebuild-round-${round + 1}`);
       setRound(round + 1);
       return;
     }
@@ -112,7 +116,9 @@ export function LogoSteps({ setScore, setStatus, onFinish }: GameProps) {
         <p className="text-xs uppercase tracking-[0.16em] text-primary">Brief fictif</p>
         <h2 className="mt-1 font-display text-2xl">{brief.name}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{brief.desc}</p>
-        <p className="mt-4 text-xs uppercase tracking-[0.14em] text-muted-foreground">Étapes disponibles</p>
+        <p className="mt-4 text-xs uppercase tracking-[0.14em] text-muted-foreground">
+          Étapes disponibles
+        </p>
         <div className="mt-2 space-y-2">
           {pool.map((s) => (
             <button
@@ -127,11 +133,15 @@ export function LogoSteps({ setScore, setStatus, onFinish }: GameProps) {
               {s}
             </button>
           ))}
-          {pool.length === 0 ? <p className="text-xs text-muted-foreground">Toutes les cartes sont placées.</p> : null}
+          {pool.length === 0 ? (
+            <p className="text-xs text-muted-foreground">Toutes les cartes sont placées.</p>
+          ) : null}
         </div>
       </Panel>
       <Panel>
-        <p className="text-xs uppercase tracking-[0.16em] text-primary">Votre process (dans l'ordre)</p>
+        <p className="text-xs uppercase tracking-[0.16em] text-primary">
+          Votre process (dans l'ordre)
+        </p>
         <div className="mt-3 space-y-2">
           {order.map((s, i) => (
             <button
@@ -141,13 +151,19 @@ export function LogoSteps({ setScore, setStatus, onFinish }: GameProps) {
                 setOrder(order.filter((o) => o !== s));
                 setPool([...pool, s]);
               }}
-              className={cn("flex w-full items-center gap-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-left text-sm")}
+              className={cn(
+                "flex w-full items-center gap-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-left text-sm",
+              )}
             >
               <span className="font-display text-primary">{i + 1}</span>
               {s}
             </button>
           ))}
-          {order.length === 0 ? <p className="text-xs text-muted-foreground">Cliquez les étapes à gauche pour construire votre méthode.</p> : null}
+          {order.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              Cliquez les étapes à gauche pour construire votre méthode.
+            </p>
+          ) : null}
         </div>
         <Button className="mt-5 w-full" disabled={order.length < 4} onClick={validate}>
           {round + 1 < briefs.length ? "Valider et logo suivant" : "Terminer"}

@@ -17,7 +17,9 @@ export function BadgesGrid({ unlockedBadges }: BadgesGridProps) {
           return (
             <div
               key={b.id}
-              className={`flex items-start gap-3 rounded-2xl border p-4 ${unlocked ? "border-primary/50 bg-primary/10" : "border-border bg-secondary/30 opacity-70"
+              className={`flex items-start gap-3 rounded-2xl border p-4 ${unlocked
+                ? "border-primary/50 bg-primary/10"
+                : "border-border bg-secondary/30 opacity-70"
                 }`}
             >
               <span
@@ -30,7 +32,11 @@ export function BadgesGrid({ unlockedBadges }: BadgesGridProps) {
                 <p className="text-sm font-medium">{b.name}</p>
                 <p className="text-xs text-muted-foreground">{b.description}</p>
                 <p
-                  className={`mt-1 text-[10px] uppercase tracking-[0.14em] ${b.rarity === "legendaire" ? "text-rare" : b.rarity === "rare" ? "text-success" : "text-muted-foreground"
+                  className={`mt-1 text-[10px] uppercase tracking-[0.14em] ${b.rarity === "legendaire"
+                    ? "text-rare"
+                    : b.rarity === "rare"
+                      ? "text-success"
+                      : "text-muted-foreground"
                     }`}
                 >
                   {b.rarity}

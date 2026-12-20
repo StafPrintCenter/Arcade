@@ -5,6 +5,7 @@ export interface GameProps {
   profile: ArcadeProfile;
   setScore: (n: number) => void;
   setStatus: (s: string) => void;
+  onBreak: (name: string) => Promise<void>;
   onFinish: (r: GameResult) => void;
 }
 
@@ -12,7 +13,15 @@ export function Panel({ className, children }: { className?: string; children: R
   return <div className={cn("card-arcade p-5 sm:p-6", className)}>{children}</div>;
 }
 
-export function Stat({ label, value, tone }: { label: string; value: string; tone?: "primary" | "success" | "rare" }) {
+export function Stat({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone?: "primary" | "success" | "rare";
+}) {
   return (
     <div className="rounded-xl border border-border/60 bg-secondary/40 px-3 py-2">
       <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{label}</p>

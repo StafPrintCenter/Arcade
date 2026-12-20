@@ -18,7 +18,10 @@ const ICONS: Record<string, typeof Printer> = {
   eraser: Eraser,
 };
 
-function getBestScoreLabel(id: GameId, data: ReturnType<typeof useArcadeProfile>["profile"]["gamesData"]) {
+function bestScoreLabel(
+  id: GameId,
+  data: ReturnType<typeof useArcadeProfile>["profile"]["gamesData"],
+) {
   switch (id) {
     case "printingMaster":
       return `Record : ${data.printingMaster.highScore} pts`;
@@ -66,7 +69,9 @@ export function GameCard({ game, index, gamesData }: GameCardProps) {
       <p className="text-xs uppercase tracking-[0.16em] text-primary/80">{game.category}</p>
       <p className="mt-2 flex-1 text-sm text-muted-foreground">{game.tagline}</p>
       <div className="mt-5 flex items-center justify-between gap-3">
-        <span className="text-xs text-muted-foreground">{getBestScoreLabel(game.id, gamesData)}</span>
+        <span className="text-xs text-muted-foreground">
+          {bestScoreLabel(game.id, gamesData)}
+        </span>
         <Button asChild size="sm">
           <Link to="/play/$gameId" params={{ gameId: game.id }}>
             Jouer

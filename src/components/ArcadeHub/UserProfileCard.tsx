@@ -45,19 +45,25 @@ export function UserProfileCard({
             {profile.totalXP} XP
             {next
               ? ` • ${next.xp - profile.totalXP} XP avant « ${next.title} »`
-              : " • Rang maximum atteint !"}
+              : " • rang maximum atteint"}
           </p>
         </div>
 
         {/* Badges et Sessions */}
         <div className="grid grid-cols-2 gap-3 text-center">
           <div className="rounded-xl border border-border bg-secondary/40 px-4 py-3">
-            <p className="font-display text-2xl text-primary">{profile.unlockedBadges.length}</p>
-            <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Badges</p>
+            <p className="font-display text-2xl text-primary">
+              {profile.unlockedBadges.length}
+            </p>
+            <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              Badges
+            </p>
           </div>
           <div className="rounded-xl border border-border bg-secondary/40 px-4 py-3">
             <p className="font-display text-2xl text-rare">{profile.history.length}</p>
-            <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Sessions</p>
+            <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              Sessions
+            </p>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BADGES, DEFAULT_PROFILE, LEVELS, STORAGE_KEY, levelFromXP } from "@/lib/arcade/data";
-import type { ArcadeProfile, GameResult } from "@/lib/arcade/types";
+import { applyRewardedXp } from "@/lib/arcade/rewarded-xp";
+import type { ArcadeProfile, GameId, GameResult } from "@/lib/arcade/types";
 
 function readProfile(): ArcadeProfile {
   if (typeof window === "undefined") return DEFAULT_PROFILE;
@@ -56,7 +57,10 @@ export function useArcadeProfile() {
       const totalXP = profile.totalXP + Math.max(0, Math.round(result.xp));
       const lvl = levelFromXP(totalXP);
 
-      const gamesData = { ...profile.gamesData, ...(result.patch ?? {}) } as ArcadeProfile["gamesData"];
+      const gamesData = {
+        ...profile.gamesData,
+        ...(result.patch ?? {}),
+      } as ArcadeProfile["gamesData"];
 
       const candidates = new Set(result.badges ?? []);
       if (profile.history.length === 0) candidates.add("first-print");
@@ -74,7 +78,12 @@ export function useArcadeProfile() {
         unlockedBadges: [...profile.unlockedBadges, ...fresh],
         gamesData,
         history: [
-          { gameId, xpEarned: Math.round(result.xp), timestamp: new Date().toISOString(), label: result.label },
+          {
+            gameId,
+            xpEarned: Math.round(result.xp),
+            timestamp: new Date().toISOString(),
+            label: result.label,
+          },
           ...profile.history,
         ].slice(0, 30),
       });
@@ -84,5 +93,23 @@ export function useArcadeProfile() {
     [persist, profile],
   );
 
-  return { profile, hydrated, setNickname, updateProfile, resetProfile, submitResult, ...levelFromXP(profile.totalXP) };
+  const grantRewardedXp = useCallback(
+    (gameId: GameId, amount: number) => {
+      const result = applyRewardedXp(profile, gameId, amount);
+      persist(result.profile);
+      return result.freshBadges;
+    },
+    [persist, profile],
+  );
+
+  return {
+    profile,
+    hydrated,
+    setNickname,
+    updateProfile,
+    resetProfile,
+    submitResult,
+    grantRewardedXp,
+    ...levelFromXP(profile.totalXP),
+  };
 }

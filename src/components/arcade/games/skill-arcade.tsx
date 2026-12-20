@@ -23,7 +23,7 @@ const FONTS = [
 ];
 const FONT_OPTIONS = ["Serif", "Sans-Serif", "Display", "Script"];
 
-export function SkillArcade({ profile, setScore, setStatus, onFinish }: GameProps) {
+export function SkillArcade({ profile, setScore, setStatus, onBreak, onFinish }: GameProps) {
   const [round, setRound] = useState(0);
   const [score, setLocalScore] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -36,7 +36,12 @@ export function SkillArcade({ profile, setScore, setStatus, onFinish }: GameProp
   // Color matcher state
   const target = useMemo(() => {
     const seed = round * 37;
-    return { c: (seed * 13) % 90, m: (seed * 29 + 20) % 90, y: (seed * 7 + 45) % 90, k: (seed * 3) % 25 };
+    return {
+      c: (seed * 13) % 90,
+      m: (seed * 29 + 20) % 90,
+      y: (seed * 7 + 45) % 90,
+      k: (seed * 3) % 25,
+    };
   }, [round]);
   const [cmyk, setCmyk] = useState({ c: 50, m: 50, y: 50, k: 10 });
 
@@ -84,7 +89,7 @@ export function SkillArcade({ profile, setScore, setStatus, onFinish }: GameProp
     setStatus(`Défi ${Math.min(round + 1, ROUNDS)}/${ROUNDS} • série ${streak}`);
   }, [round, streak, setStatus]);
 
-  function next() {
+  async function next() {
     if (round + 1 >= ROUNDS) {
       const badges: string[] = [];
       if (perfectColor) badges.push("maitre-cmjn");
@@ -105,6 +110,7 @@ export function SkillArcade({ profile, setScore, setStatus, onFinish }: GameProp
       });
       return;
     }
+    await onBreak(`skill-arcade-round-${round + 1}`);
     setFeedback(null);
     setCmyk({ c: 50, m: 50, y: 50, k: 10 });
     setPlacement({ Titre: null, Visuel: null, "Bouton CTA": null });
@@ -114,7 +120,10 @@ export function SkillArcade({ profile, setScore, setStatus, onFinish }: GameProp
 
   function validateColor() {
     const delta =
-      Math.abs(cmyk.c - target.c) + Math.abs(cmyk.m - target.m) + Math.abs(cmyk.y - target.y) + Math.abs(cmyk.k - target.k);
+      Math.abs(cmyk.c - target.c) +
+      Math.abs(cmyk.m - target.m) +
+      Math.abs(cmyk.y - target.y) +
+      Math.abs(cmyk.k - target.k);
     if (delta <= 8) {
       setPerfectColor(true);
       award(120, true, `Teinte reproduite (écart ${delta}). Œil de coloriste !`);
@@ -142,11 +151,17 @@ export function SkillArcade({ profile, setScore, setStatus, onFinish }: GameProp
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
               <div className="rounded-2xl border border-border p-3 text-center">
-                <div className="h-24 rounded-xl" style={{ background: cmykToRgb(target.c, target.m, target.y, target.k) }} />
+                <div
+                  className="h-24 rounded-xl"
+                  style={{ background: cmykToRgb(target.c, target.m, target.y, target.k) }}
+                />
                 <p className="mt-2 text-xs text-muted-foreground">Teinte cible</p>
               </div>
               <div className="rounded-2xl border border-border p-3 text-center">
-                <div className="h-24 rounded-xl" style={{ background: cmykToRgb(cmyk.c, cmyk.m, cmyk.y, cmyk.k) }} />
+                <div
+                  className="h-24 rounded-xl"
+                  style={{ background: cmykToRgb(cmyk.c, cmyk.m, cmyk.y, cmyk.k) }}
+                />
                 <p className="mt-2 text-xs text-muted-foreground">Votre mélange</p>
               </div>
             </div>
@@ -179,7 +194,9 @@ export function SkillArcade({ profile, setScore, setStatus, onFinish }: GameProp
           <>
             <div className="flex items-center gap-2 text-primary">
               <TypeIcon className="size-4" />
-              <span className="text-xs uppercase tracking-[0.18em]">Speed Typography - {Math.max(0, timeLeft)}s</span>
+              <span className="text-xs uppercase tracking-[0.18em]">
+                Speed Typography — {Math.max(0, timeLeft)}s
+              </span>
             </div>
             <motion.p
               key={round}
@@ -212,7 +229,9 @@ export function SkillArcade({ profile, setScore, setStatus, onFinish }: GameProp
           <>
             <div className="flex items-center gap-2 text-primary">
               <LayoutGrid className="size-4" />
-              <span className="text-xs uppercase tracking-[0.18em]">Layout Fixer - règle des tiers</span>
+              <span className="text-xs uppercase tracking-[0.18em]">
+                Layout Fixer - règle des tiers
+              </span>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
               Sélectionnez un élément puis placez-le dans la bonne zone de la bannière.
@@ -223,7 +242,9 @@ export function SkillArcade({ profile, setScore, setStatus, onFinish }: GameProp
                   key={el}
                   type="button"
                   onClick={() => setHolding(el)}
-                  className={`rounded-full border px-3 py-1 text-xs transition ${holding === el ? "border-primary bg-primary/20 text-primary" : "border-border bg-secondary/40"
+                  className={`rounded-full border px-3 py-1 text-xs transition ${holding === el
+                    ? "border-primary bg-primary/20 text-primary"
+                    : "border-border bg-secondary/40"
                     }`}
                 >
                   {el}
@@ -257,7 +278,9 @@ export function SkillArcade({ profile, setScore, setStatus, onFinish }: GameProp
 
         {feedback ? (
           <div className="mt-5 space-y-3">
-            <p className="rounded-xl border border-border bg-secondary/40 p-3 text-sm">{feedback}</p>
+            <p className="rounded-xl border border-border bg-secondary/40 p-3 text-sm">
+              {feedback}
+            </p>
             <Button className="w-full" onClick={next}>
               {round + 1 >= ROUNDS ? "Terminer la session" : "Défi suivant"}
             </Button>

@@ -23,15 +23,78 @@ const ROLE_LABEL: Record<Role, string> = {
 };
 
 const POOL: Omit<Contract, "id">[] = [
-  { client: "Pharmacie Ouando", title: "Enseigne lumineuse LED", role: "operateur", days: 5, pay: 450000, rep: 8 },
-  { client: "Lycée Béhanzin", title: "1 000 badges scolaires", role: "operateur", days: 3, pay: 180000, rep: 5 },
-  { client: "Zinsou Boutique", title: "Site e-commerce vitrine", role: "dev", days: 7, pay: 850000, rep: 12 },
-  { client: "Transport Adjarra", title: "Habillage véhicule complet", role: "operateur", days: 6, pay: 620000, rep: 10 },
-  { client: "Café Tokpa", title: "Identité visuelle + logo", role: "graphiste", days: 4, pay: 300000, rep: 7 },
-  { client: "ONG Sourire", title: "Kit affiches campagne", role: "graphiste", days: 3, pay: 210000, rep: 6 },
-  { client: "Startup Fintech", title: "Landing page + dashboard", role: "dev", days: 5, pay: 700000, rep: 9 },
-  { client: "Mairie de Porto-Novo", title: "Signalétique urbaine", role: "operateur", days: 8, pay: 980000, rep: 14 },
-  { client: "Restaurant Le Wharf", title: "Menus pelliculés + set de table", role: "graphiste", days: 2, pay: 150000, rep: 4 },
+  {
+    client: "Pharmacie Ouando",
+    title: "Enseigne lumineuse LED",
+    role: "operateur",
+    days: 5,
+    pay: 450000,
+    rep: 8,
+  },
+  {
+    client: "Lycée Béhanzin",
+    title: "1 000 badges scolaires",
+    role: "operateur",
+    days: 3,
+    pay: 180000,
+    rep: 5,
+  },
+  {
+    client: "Zinsou Boutique",
+    title: "Site e-commerce vitrine",
+    role: "dev",
+    days: 7,
+    pay: 850000,
+    rep: 12,
+  },
+  {
+    client: "Transport Adjarra",
+    title: "Habillage véhicule complet",
+    role: "operateur",
+    days: 6,
+    pay: 620000,
+    rep: 10,
+  },
+  {
+    client: "Café Tokpa",
+    title: "Identité visuelle + logo",
+    role: "graphiste",
+    days: 4,
+    pay: 300000,
+    rep: 7,
+  },
+  {
+    client: "ONG Sourire",
+    title: "Kit affiches campagne",
+    role: "graphiste",
+    days: 3,
+    pay: 210000,
+    rep: 6,
+  },
+  {
+    client: "Startup Fintech",
+    title: "Landing page + dashboard",
+    role: "dev",
+    days: 5,
+    pay: 700000,
+    rep: 9,
+  },
+  {
+    client: "Mairie de Porto-Novo",
+    title: "Signalétique urbaine",
+    role: "operateur",
+    days: 8,
+    pay: 980000,
+    rep: 14,
+  },
+  {
+    client: "Restaurant Le Wharf",
+    title: "Menus pelliculés + set de table",
+    role: "graphiste",
+    days: 2,
+    pay: 150000,
+    rep: 4,
+  },
 ];
 
 const TOTAL_DAYS = 30;
@@ -47,7 +110,7 @@ interface ActiveJob extends Contract {
   remaining: number;
 }
 
-export function StudioManager({ profile, setScore, setStatus, onFinish }: GameProps) {
+export function StudioManager({ profile, setScore, setStatus, onBreak, onFinish }: GameProps) {
   const [day, setDay] = useState(1);
   const [cash, setCash] = useState(500000);
   const [reputation, setReputation] = useState(40);
@@ -110,7 +173,7 @@ export function StudioManager({ profile, setScore, setStatus, onFinish }: GamePr
     });
   }
 
-  function nextDay() {
+  async function nextDay() {
     let nCash = cash - 45000; // charges quotidiennes
     let nRep = reputation;
     let nRevenue = revenue;
@@ -145,6 +208,7 @@ export function StudioManager({ profile, setScore, setStatus, onFinish }: GamePr
       endGame(nRep, nRevenue, nCash);
       return;
     }
+    if (nDay === 11 || nDay === 21) await onBreak(`studio-manager-day-${nDay - 1}`);
     setDay(nDay);
     setOffers(drawOffers(nDay));
   }
@@ -155,7 +219,11 @@ export function StudioManager({ profile, setScore, setStatus, onFinish }: GamePr
         <Panel>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <Stat label="Jour" value={`${day}/${TOTAL_DAYS}`} />
-            <Stat label="Trésorerie" value={formatFCFA(cash)} tone={cash < 0 ? "rare" : "success"} />
+            <Stat
+              label="Trésorerie"
+              value={formatFCFA(cash)}
+              tone={cash < 0 ? "rare" : "success"}
+            />
             <Stat label="Réputation" value={`${reputation}/100`} tone="primary" />
             <Stat label="CA cumulé" value={formatFCFA(revenue)} tone="rare" />
           </div>
@@ -168,7 +236,9 @@ export function StudioManager({ profile, setScore, setStatus, onFinish }: GamePr
           </div>
           <div className="mt-3 space-y-2">
             {offers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Tous les contrats du jour ont été traités.</p>
+              <p className="text-sm text-muted-foreground">
+                Tous les contrats du jour ont été traités.
+              </p>
             ) : null}
             {offers.map((c) => {
               const free = staff[c.role] - busy(c.role);
@@ -180,7 +250,8 @@ export function StudioManager({ profile, setScore, setStatus, onFinish }: GamePr
                   <div>
                     <p className="text-sm font-medium">{c.title}</p>
                     <p className="text-xs text-muted-foreground">
-                      {c.client} • {ROLE_LABEL[c.role]} • {Math.max(1, Math.ceil(c.days / speed))} j • +{c.rep} rép.
+                      {c.client} • {ROLE_LABEL[c.role]} • {Math.max(1, Math.ceil(c.days / speed))} j
+                      • +{c.rep} rép.
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -207,7 +278,10 @@ export function StudioManager({ profile, setScore, setStatus, onFinish }: GamePr
           </div>
           <div className="mt-3 space-y-2">
             {(Object.keys(ROLE_LABEL) as Role[]).map((r) => (
-              <div key={r} className="flex items-center justify-between rounded-xl border border-border bg-secondary/40 px-3 py-2 text-sm">
+              <div
+                key={r}
+                className="flex items-center justify-between rounded-xl border border-border bg-secondary/40 px-3 py-2 text-sm"
+              >
                 <span>
                   {ROLE_LABEL[r]} - {staff[r] - busy(r)}/{staff[r]} libre(s)
                 </span>
@@ -228,11 +302,18 @@ export function StudioManager({ profile, setScore, setStatus, onFinish }: GamePr
         </Panel>
 
         <Panel>
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Production en cours</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+            Production en cours
+          </p>
           <div className="mt-3 space-y-2">
-            {jobs.length === 0 ? <p className="text-sm text-muted-foreground">Atelier au repos.</p> : null}
+            {jobs.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Atelier au repos.</p>
+            ) : null}
             {jobs.map((j) => (
-              <div key={j.id} className="rounded-xl border border-border bg-background/40 px-3 py-2 text-sm">
+              <div
+                key={j.id}
+                className="rounded-xl border border-border bg-background/40 px-3 py-2 text-sm"
+              >
                 <p>{j.title}</p>
                 <p className="text-xs text-muted-foreground">
                   {ROLE_LABEL[j.role]} • livraison dans {j.remaining} j
@@ -243,7 +324,9 @@ export function StudioManager({ profile, setScore, setStatus, onFinish }: GamePr
         </Panel>
 
         <Panel>
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Journal d'agence</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+            Journal d'agence
+          </p>
           <div className="mt-2 space-y-1 text-xs text-muted-foreground">
             {log.map((l, i) => (
               <p key={`${l}-${i}`}>• {l}</p>

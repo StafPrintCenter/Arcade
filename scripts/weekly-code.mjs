@@ -1,5 +1,5 @@
 // Affiche le code Zéro Pub de cette semaine et des 4 suivantes.
-// Usage : node scripts/weekly-code.mjs
+// Usage : $env:VITE_VIP_SALT="VotrePhraseSecrete"; node scripts\weekly-code.mjs
 // Le SALT doit être identique à VITE_VIP_SALT (ou à la valeur par défaut de src/lib/arcade/ads.ts).
 const SALT = process.env.VITE_VIP_SALT || "STAF-PRINT-PORTO-NOVO";
 

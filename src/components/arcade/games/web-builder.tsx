@@ -14,26 +14,58 @@ const STEPS: Step[] = [
     title: "Brief client",
     question: "Une boulangerie de Porto-Novo veut un site vitrine. Par quoi commencez-vous ?",
     options: [
-      { label: "Définir l'objectif et l'arborescence des pages", points: 20, feedback: "Exact : structure avant décoration." },
-      { label: "Choisir tout de suite un template coloré", points: 5, feedback: "Trop tôt, le contenu dicte la forme." },
-      { label: "Coder le header en CSS", points: 0, feedback: "On ne code pas avant d'avoir le plan." },
+      {
+        label: "Définir l'objectif et l'arborescence des pages",
+        points: 20,
+        feedback: "Exact : structure avant décoration.",
+      },
+      {
+        label: "Choisir tout de suite un template coloré",
+        points: 5,
+        feedback: "Trop tôt, le contenu dicte la forme.",
+      },
+      {
+        label: "Coder le header en CSS",
+        points: 0,
+        feedback: "On ne code pas avant d'avoir le plan.",
+      },
     ],
   },
   {
     title: "Structure",
     question: "Quelle structure de page d'accueil retenez-vous ?",
     options: [
-      { label: "Hero + produits phares + avis + contact/plan", points: 20, feedback: "Parcours clair et orienté conversion." },
-      { label: "Un long texte de présentation seul", points: 5, feedback: "Aucun point d'accroche visuel." },
-      { label: "Un carrousel de 12 images plein écran", points: 2, feedback: "Lourd et illisible sur mobile." },
+      {
+        label: "Hero + produits phares + avis + contact/plan",
+        points: 20,
+        feedback: "Parcours clair et orienté conversion.",
+      },
+      {
+        label: "Un long texte de présentation seul",
+        points: 5,
+        feedback: "Aucun point d'accroche visuel.",
+      },
+      {
+        label: "Un carrousel de 12 images plein écran",
+        points: 2,
+        feedback: "Lourd et illisible sur mobile.",
+      },
     ],
   },
   {
     title: "Palette",
     question: "Le logo est orange et brun. Quelle palette web ?",
     options: [
-      { label: "Orange en accent, fonds neutres, texte très contrasté", points: 20, feedback: "Contraste AA respecté." },
-      { label: "Orange partout en aplat", points: 5, feedback: "Saturation fatigante, CTA invisible." },
+      {
+        label: "Orange en accent, fonds neutres, texte très contrasté",
+        points: 20,
+        feedback: "Contraste AA respecté.",
+      },
+      {
+        label: "Orange partout en aplat",
+        points: 5,
+        feedback: "Saturation fatigante, CTA invisible.",
+      },
       { label: "Orange sur fond jaune", points: 0, feedback: "Contraste insuffisant." },
     ],
   },
@@ -41,7 +73,11 @@ const STEPS: Step[] = [
     title: "Typographie",
     question: "Combien de familles de polices et quel usage ?",
     options: [
-      { label: "2 familles : une titre affirmée, une texte lisible", points: 20, feedback: "Le duo classique et efficace." },
+      {
+        label: "2 familles : une titre affirmée, une texte lisible",
+        points: 20,
+        feedback: "Le duo classique et efficace.",
+      },
       { label: "4 familles pour varier", points: 3, feedback: "Incohérence garantie." },
       { label: "1 police décorative pour tout", points: 6, feedback: "Illisible en paragraphe." },
     ],
@@ -50,22 +86,31 @@ const STEPS: Step[] = [
     title: "Responsive & perf",
     question: "Avant livraison, la priorité technique est :",
     options: [
-      { label: "Images compressées + test mobile + balises title/description", points: 20, feedback: "Livraison pro." },
+      {
+        label: "Images compressées + test mobile + balises title/description",
+        points: 20,
+        feedback: "Livraison pro.",
+      },
       { label: "Ajouter des animations partout", points: 4, feedback: "Ralentit le site." },
       { label: "Livrer, le client testera", points: 0, feedback: "Jamais." },
     ],
   },
 ];
 
-export function WebBuilder({ setScore, setStatus, onFinish }: GameProps) {
-  const [steps] = useState(() => shuffle(STEPS).map((s) => ({ ...s, options: shuffle(s.options) })));
+export function WebBuilder({ setScore, setStatus, onBreak, onFinish }: GameProps) {
+  const [steps] = useState(() =>
+    shuffle(STEPS).map((s) => ({ ...s, options: shuffle(s.options) })),
+  );
   const [index, setIndex] = useState(0);
   const [points, setPoints] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const step = steps[index]!;
   const max = useMemo(() => steps.length * 20, [steps.length]);
 
-  useEffect(() => setStatus(`Étape ${index + 1}/${steps.length} - ${step.title}`), [index, setStatus, step.title]);
+  useEffect(
+    () => setStatus(`Étape ${index + 1}/${steps.length} — ${step.title}`),
+    [index, setStatus, step.title, steps.length],
+  );
 
   function choose(i: number) {
     if (picked !== null) return;
@@ -75,8 +120,9 @@ export function WebBuilder({ setScore, setStatus, onFinish }: GameProps) {
     setScore(next);
   }
 
-  function advance() {
+  async function advance() {
     if (index + 1 < steps.length) {
+      await onBreak(`web-builder-step-${index + 1}`);
       setIndex(index + 1);
       setPicked(null);
       return;
@@ -103,10 +149,20 @@ export function WebBuilder({ setScore, setStatus, onFinish }: GameProps) {
               key={o.label}
               onClick={() => choose(i)}
               disabled={picked !== null}
-              tone={picked === null ? "default" : o.points >= 20 ? "good" : picked === i ? "bad" : "default"}
+              tone={
+                picked === null
+                  ? "default"
+                  : o.points >= 20
+                    ? "good"
+                    : picked === i
+                      ? "bad"
+                      : "default"
+              }
             >
               <span className="block">{o.label}</span>
-              {picked !== null ? <span className="mt-1 block text-xs text-muted-foreground">{o.feedback}</span> : null}
+              {picked !== null ? (
+                <span className="mt-1 block text-xs text-muted-foreground">{o.feedback}</span>
+              ) : null}
             </ChoiceButton>
           ))}
         </div>

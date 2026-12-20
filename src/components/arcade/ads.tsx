@@ -78,7 +78,7 @@ export function AdInterstitial({
         <Button className="mt-5 w-full" disabled={left > 0} onClick={onContinue}>
           {left > 0 ? `Commencer dans ${left}s` : "Commencer le défi"}
         </Button>
-        <button onClick={onBuyPass} className="mt-3 w-full text-center text-sm text-primary hover:underline">
+        <button onClick={onBuyPass} className="mt-3 w-full text-center text-sm text-primary hover:underline cursor-pointer">
           <Crown className="mr-1 inline size-4" /> Supprimer les pubs pendant 1 semaine
         </button>
       </div>
@@ -161,20 +161,6 @@ export function VipPassModal({ open, onClose }: { open: boolean; onClose: () => 
         </motion.div>
       ) : null}
     </AnimatePresence>
-  );
-}
-
-export function VipPassButton() {
-  const { adFree, until, ready } = useAdFree();
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button variant={adFree ? "secondary" : "outline"} size="sm" onClick={() => setOpen(true)}>
-        <Crown className="mr-1 size-4 text-primary" />
-        {ready && adFree ? `VIP (${formatRemaining(until)})` : "Zéro Pub"}
-      </Button>
-      <VipPassModal open={open} onClose={() => setOpen(false)} />
-    </>
   );
 }
 
